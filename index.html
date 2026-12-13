@@ -1,0 +1,2038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paisa Wapas — RBI Failed Transaction Compensation & Complaint App</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans Devanagari for crisp Hindi/Marathi typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
+      background-color: #e2e8f0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .screen-enter {
+      animation: fadeSlideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .phone-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .phone-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .phone-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printable-complaint,
+      #printable-complaint * {
+        visibility: visible;
+      }
+      #printable-complaint {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 32px;
+        background: white !important;
+        color: black !important;
+        font-size: 13pt;
+        line-height: 1.6;
+        white-space: pre-wrap;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center sm:py-6 bg-slate-200 text-slate-900">
+
+  <!-- Hidden Printable Container for Clean PDF Export -->
+  <div id="printable-complaint" class="hidden print:block"></div>
+
+  <!-- Sleek Mobile Phone Frame -->
+  <div id="app-shell" class="w-full sm:max-w-[420px] h-[100dvh] sm:h-[840px] sm:max-h-[92vh] bg-slate-50 sm:rounded-[38px] sm:border-[8px] sm:border-slate-900 sm:shadow-2xl flex flex-col overflow-hidden relative">
+
+    <!-- Top Status Bar Accent -->
+    <div class="hidden sm:flex items-center justify-between px-6 pt-2 pb-1 bg-indigo-950 text-white/80 text-[11px] font-medium select-none">
+      <span>9:41</span>
+      <div class="w-20 h-3.5 bg-slate-900 rounded-full"></div>
+      <div class="flex items-center gap-1.5">
+        <span>5G</span>
+        <span class="inline-block w-3.5 h-2 bg-emerald-400 rounded-xs"></span>
+      </div>
+    </div>
+
+    <!-- Persistent App Header -->
+    <header id="app-header" class="bg-indigo-950 text-white px-4 pt-3 pb-3 shadow-md z-20 shrink-0">
+      <div class="flex items-center justify-between gap-2">
+        <!-- Brand Logo -->
+        <button onclick="navigateTo('home')" class="flex items-center gap-2 text-left group focus:outline-none">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500 text-indigo-950 flex items-center justify-center font-extrabold text-lg shadow-sm group-hover:scale-105 transition-transform">
+            ₹
+          </div>
+          <div>
+            <div class="font-extrabold text-base tracking-tight leading-none flex items-center gap-1">
+              <span>Paisa Wapas</span>
+            </div>
+            <span class="text-[10px] text-indigo-200 font-medium tracking-wide">RBI TAT &amp; Adaption AI</span>
+          </div>
+        </button>
+
+        <!-- Right Controls: Adaption Status + My Cases Badge + Language Switcher -->
+        <div class="flex items-center gap-1.5">
+          <!-- Adaption AI Config Pill -->
+          <button id="adaption-status-btn" onclick="openAdaptionConfigModal()" title="Configure Adaption Labs Model" class="bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-300 px-2 py-1.5 rounded-xl text-[10px] font-extrabold flex items-center gap-1 transition">
+            <span id="adaption-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>AI</span>
+          </button>
+
+          <!-- My Cases Button -->
+          <button id="header-cases-btn" onclick="openCasesDrawer()" class="relative bg-indigo-900/90 hover:bg-indigo-800 border border-indigo-700/70 text-white px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1 transition">
+            <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span id="cases-count-badge" class="bg-emerald-500 text-indigo-950 font-bold text-[10px] px-1.5 py-0.2 rounded-full">0</span>
+          </button>
+
+          <!-- Language Switcher [EN | हिं | मरा] -->
+          <div class="bg-indigo-900/90 p-0.5 rounded-xl border border-indigo-700/70 flex items-center text-xs font-bold" role="group" aria-label="Language Switcher">
+            <button onclick="setLanguage('en')" id="lang-en" class="px-2 py-1 rounded-lg transition">EN</button>
+            <button onclick="setLanguage('hi')" id="lang-hi" class="px-2 py-1 rounded-lg transition">हिं</button>
+            <button onclick="setLanguage('mr')" id="lang-mr" class="px-2 py-1 rounded-lg transition">मरा</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Demo Date Simulator Pill Bar + Logout -->
+      <div id="header-demo-bar" class="mt-2.5 pt-2 border-t border-indigo-800/80 flex items-center justify-between gap-1 text-[11px]">
+        <span class="text-indigo-200 font-medium flex items-center gap-1 shrink-0">
+          <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span id="demo-date-label">Sim Date:</span>
+        </span>
+        <div class="flex items-center gap-1">
+          <div class="flex items-center gap-0.5 bg-indigo-900/80 p-0.5 rounded-lg border border-indigo-700/60">
+            <button onclick="setDemoOffset(0)" id="demo-btn-0" class="px-1.5 py-0.5 rounded-md font-semibold transition">Today</button>
+            <button onclick="setDemoOffset(11)" id="demo-btn-11" class="px-1.5 py-0.5 rounded-md font-semibold transition">+11 days</button>
+            <button onclick="setDemoOffset(36)" id="demo-btn-36" class="px-1.5 py-0.5 rounded-md font-semibold transition">+36 days</button>
+          </div>
+          <button onclick="logoutUser()" id="logout-btn" title="Logout" class="px-2 py-0.5 rounded-lg bg-rose-950/80 hover:bg-rose-900 border border-rose-700/60 text-rose-200 font-bold transition">
+            Exit
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Progress Stepper Bar (Shown on screens 2-5) -->
+    <div id="progress-bar-container" class="hidden bg-white border-b border-slate-200 px-4 py-2.5 shrink-0">
+      <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500 mb-1.5">
+        <button onclick="goBack()" class="text-indigo-700 hover:text-indigo-900 flex items-center gap-1 font-bold">
+          <span>←</span> <span id="btn-back-text">Back</span>
+        </button>
+        <span id="step-indicator-text">Step 1 of 4</span>
+      </div>
+      <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+        <div id="step-progress-fill" class="h-full bg-indigo-700 rounded-full transition-all duration-300" style="width: 25%"></div>
+      </div>
+    </div>
+
+    <!-- Main Scrollable Screen Viewport -->
+    <main id="main-viewport" class="flex-1 overflow-y-auto phone-scroll p-4 pb-8 relative">
+      <!-- Dynamic Screen Content Injected Here -->
+    </main>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast-banner" class="pointer-events-none fixed sm:absolute bottom-5 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-all duration-300 translate-y-3">
+      <div id="toast-message" class="bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl border border-slate-700 whitespace-nowrap flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="toast-text">Copied!</span>
+      </div>
+    </div>
+
+    <!-- Slide-Over Modal: Paste SMS / Manual Form / OCR Simulation / Adaption Settings -->
+    <div id="input-modal" class="hidden fixed sm:absolute inset-0 z-40 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div id="input-modal-card" class="bg-white w-full rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[88%] overflow-y-auto screen-enter">
+        <!-- Modal content injected dynamically -->
+      </div>
+    </div>
+
+    <!-- Slide-Over Drawer: My Saved Cases -->
+    <div id="cases-drawer" class="hidden fixed sm:absolute inset-0 z-40 bg-slate-900/60 backdrop-blur-xs flex justify-end">
+      <div class="bg-slate-50 w-full sm:w-[92%] h-full shadow-2xl flex flex-col screen-enter">
+        <div class="bg-indigo-950 text-white px-4 py-4 flex items-center justify-between">
+          <div>
+            <h2 id="drawer-title" class="font-bold text-base">My Saved Cases</h2>
+            <p id="drawer-subtitle" class="text-xs text-indigo-200">Stored locally in your browser</p>
+          </div>
+          <button onclick="closeCasesDrawer()" class="w-8 h-8 rounded-full bg-indigo-900 hover:bg-indigo-800 flex items-center justify-center text-white font-bold">✕</button>
+        </div>
+        <div id="cases-list-container" class="flex-1 overflow-y-auto p-4 space-y-3">
+          <!-- Saved cases rendered here -->
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 0. ADAPTION LABS LIVE API CONFIGURATION & CLIENT
+    // =========================================================================
+    const ADAPTION_CONFIG = {
+      proxyUrl: "/api/adaption",
+      model: "hosted model",
+      lastInferenceSource: "Local Rules"
+    };
+
+    // Call local proxy bridge first to avoid browser CORS preflight issues
+    async function callAdaptionInference(instructions, inputText) {
+      const proxyResp = await fetch(ADAPTION_CONFIG.proxyUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          messages: [
+            { role: "system", content: instructions },
+            { role: "user", content: inputText }
+          ]
+        })
+      });
+
+      if (!proxyResp.ok) {
+        const errBody = await proxyResp.text();
+        throw new Error(`Adaption HTTP ${proxyResp.status}: ${errBody}`);
+      }
+      const chatData = await proxyResp.json();
+      if (chatData.model) ADAPTION_CONFIG.model = chatData.model;
+      return chatData?.choices?.[0]?.message?.content || "";
+    }
+
+    // Live Adaption SMS Entity Extractor (matches our 4,254-row fine-tuned schema)
+    async function extractSmsWithAdaption(rawText) {
+      const text = (rawText || "").trim();
+      if (!text) {
+        ADAPTION_CONFIG.lastInferenceSource = "Sample Preset";
+        return { ...SAMPLE_CASES.atm };
+      }
+
+      const systemInstructions = `Read the bank SMS and the customer's note. Return only valid JSON with keys: case_type, amount, txn_date (YYYY-MM-DD), reference, bank, follow_up_question. case_type must be one of ATM, UPI_TRANSFER, UPI_MERCHANT, CARD_POS, CARD_ONLINE, IMPS, UNCLEAR. Default year is 2026 if omitted.`;
+      const promptPayload = `SMS: ${text}`;
+
+      try {
+        const rawOutput = await callAdaptionInference(systemInstructions, promptPayload);
+        const jsonMatch = rawOutput.match(/\{[\s\S]*\}/);
+        if (!jsonMatch) throw new Error("No JSON in Adaption output");
+        const parsedJson = JSON.parse(jsonMatch[0]);
+
+        const fallback = parseBankSmsTextLocal(text);
+        const rawCaseType = String(parsedJson.case_type || "").toUpperCase();
+        let mappedType = fallback.type;
+        let mappedRecipient = fallback.recipientType;
+
+        if (rawCaseType.includes("ATM")) {
+          mappedType = "atm";
+          mappedRecipient = "atm_none";
+        } else if (rawCaseType.includes("TRANSFER") || rawCaseType.includes("P2P")) {
+          mappedType = "upi_p2p";
+          mappedRecipient = "person";
+        } else if (rawCaseType.includes("MERCHANT") || rawCaseType.includes("UPI") || rawCaseType.includes("POS")) {
+          mappedType = "upi_shop";
+          mappedRecipient = "shop";
+        }
+
+        const amountNum = Number(String(parsedJson.amount || "").replace(/[^0-9.]/g, "")) || fallback.amount;
+        const validDate = /^\d{4}-\d{2}-\d{2}$/.test(parsedJson.txn_date) ? parsedJson.txn_date : fallback.dateISO;
+        const refStr = parsedJson.reference && String(parsedJson.reference).trim() !== "null"
+          ? String(parsedJson.reference).trim()
+          : fallback.reference;
+        const bankStr = parsedJson.bank && String(parsedJson.bank).trim() !== "null"
+          ? String(parsedJson.bank).trim()
+          : fallback.bank;
+
+        ADAPTION_CONFIG.lastInferenceSource = `Adaption AI Live (${ADAPTION_CONFIG.model})`;
+        return {
+          amount: amountNum,
+          dateISO: validDate,
+          reference: refStr,
+          bank: bankStr,
+          type: mappedType,
+          recipientType: mappedRecipient,
+          returnedStatus: "no",
+          followUpQuestion: parsedJson.follow_up_question || null
+        };
+      } catch (err) {
+        console.warn("Using offline deterministic fallback parser:", err);
+        ADAPTION_CONFIG.lastInferenceSource = "Local Rules Fallback";
+        return parseBankSmsTextLocal(text);
+      }
+    }
+
+    // Live Adaption Multilingual Complaint Polisher
+    async function polishComplaintWithAdaption(lang) {
+      const t = I18N[lang];
+      const v = calculateRbiVerdict();
+      const txDateStr = formatDisplayDate(v.txDate, true);
+      const dueDateStr = formatDisplayDate(v.dueDate, true);
+      const langFull = lang === "hi" ? "Hindi (Devanagari)" : lang === "mr" ? "Marathi (Devanagari)" : "English";
+      const typeLabel =
+        v.effectiveType === "atm"
+          ? "ATM cash withdrawal"
+          : v.effectiveType === "upi_p2p"
+          ? "UPI person-to-person transfer"
+          : "UPI merchant payment";
+
+      const instructions = `Write a formal, polite bank complaint in ${langFull} citing RBI Circular DPSS.CO.PD No.629/02.01.014/2019-20 (dated 20 September 2019) using ONLY the provided facts. Do not change any date, reference number, or amount. Return only the complaint letter text.`;
+      const userFactPrompt = `Bank: ${state.tx.bank}\nType: ${typeLabel}\nAmount: Rs ${state.tx.amount}\nTransaction date: ${txDateStr}\nReference: ${state.tx.reference}\nReversal was due (T+${v.tatDays}): ${dueDateStr}\nDays late: ${v.daysLate}\nCompensation under rule (Rs 100/day): Rs ${v.compensation}`;
+
+      showToast(t.aiDraftingToast);
+      try {
+        const aiLetter = await callAdaptionInference(instructions, userFactPrompt);
+        if (aiLetter && aiLetter.trim().length > 40) {
+          state.complaintMeta.text = aiLetter.trim();
+          state.complaintMeta.customEdited = true;
+          ADAPTION_CONFIG.lastInferenceSource = `Adaption AI Live (${ADAPTION_CONFIG.model})`;
+          renderScreen();
+          showToast(t.aiDraftDoneToast);
+          return;
+        }
+      } catch (err) {
+        console.warn("Adaption complaint polish fallback:", err);
+      }
+      ADAPTION_CONFIG.lastInferenceSource = "Template";
+      state.complaintMeta.text = generateComplaintLetter(lang);
+      renderScreen();
+    }
+
+    // =========================================================================
+    // 1. INTERNATIONALIZATION (EN, HI, MR) & RBI CIRCULAR COPY
+    // =========================================================================
+    const I18N = {
+      en: {
+        loginTitle: "Sign in to Paisa Wapas",
+        loginSub: "RBI Failed Transaction Compensation & Escalation",
+        lblUsername: "Username",
+        lblPassword: "Password",
+        btnLogin: "Sign In",
+        loginError: "Invalid credentials. Use Username: Admin and Password: Admin@123",
+        demoCredsHint: "Demo credentials: Admin / Admin@123",
+        btnFillDemo: "Auto-fill",
+        logoutText: "Exit",
+        back: "Back",
+        demoClock: "Sim Date:",
+        homeHeadline: "Money debited but the payment failed?",
+        homeSub: "Check RBI compensation rules (₹100/day penalty) and generate your bank complaint in 60 seconds.",
+        uploadBtn: "Upload screenshot",
+        uploadSub: "GPay, PhonePe, Paytm or bank receipt",
+        smsBtn: "Paste bank SMS",
+        smsSub: "Adaption AI reads EN / हिं / मरा SMS alerts",
+        manualBtn: "Fill in myself",
+        manualSub: "Enter 5 quick details manually",
+        tryExample: "Try an example:",
+        sampleAtm: "ATM",
+        sampleUpiShop: "UPI shop",
+        sampleUpiTransfer: "UPI transfer",
+        rbiBadge: "Backed by RBI Circular DPSS.CO.PD No.629 (20 Sep 2019)",
+        confirmHeader: "We read this. Please check.",
+        confirmSub: "Make sure the reference number and date match your bank alert.",
+        lblAmount: "Amount",
+        lblDate: "Transaction Date",
+        lblRef: "Reference (UTR / RRN)",
+        lblBank: "Bank Name",
+        lblType: "Payment Type",
+        typeAtm: "ATM withdrawal",
+        typeUpiShop: "UPI Merchant (Shop/QR)",
+        typeUpiP2p: "UPI Transfer (Person)",
+        btnEdit: "Edit",
+        btnDoneEdit: "Save changes",
+        btnLooksRight: "Looks right",
+        qHeader: "Quick check (2 questions)",
+        qSub: "This decides the exact RBI reversal deadline.",
+        q1ShopTitle: "Was this paid to a shop or a person?",
+        q1ShopOpt1: "A shop / merchant / website",
+        q1ShopOpt2: "A friend / family member (person)",
+        q1AtmTitle: "Did the ATM dispense any cash?",
+        q1AtmOpt1: "No cash came out at all",
+        q1AtmOpt2: "Only partial cash came out",
+        q2Title: "Has the money been credited back yet?",
+        q2Opt1: "No, still missing from account",
+        q2Opt2: "Yes, reversed late (claim penalty only)",
+        btnSeeVerdict: "See RBI Verdict",
+        verdictLateTitle: "Your bank is late.",
+        verdictWaitTitle: "Wait until",
+        verdictWaitSub: "Your bank still has time under RBI turnaround rules. Set a reminder so you don't miss the deadline.",
+        lblDueDate: "Reversal was due",
+        lblDaysLate: "Days late",
+        lblCompSoFar: "Compensation so far",
+        plusPrincipal: "+ your",
+        rateNote: "₹100 per day delay penalty mandated by RBI",
+        btnMakeComplaint: "Make my complaint",
+        btnDownloadIcs: "Download Calendar Reminder (.ics)",
+        ruleFooter: "Rule used: RBI circular, 20 Sep 2019",
+        complaintHeader: "Complaint to your bank",
+        btnCopy: "Copy",
+        btnEmail: "Open email",
+        btnPdf: "Download PDF",
+        btnAiPolish: "Refine with Adaption AI",
+        aiDraftingToast: "Generating with Adaption Labs AI...",
+        aiDraftDoneToast: "Complaint drafted via Adaption AI!",
+        lblComplaintNo: "Bank complaint number:",
+        lblSentOn: "Sent on:",
+        btnSaveCase: "Save Case & Track",
+        timelineTitle: "Escalation Timeline",
+        step1Title: "1. Bank",
+        step1Sent: "sent",
+        step1Action: "send now",
+        step2Title: "2. NPCI (UPI only)",
+        step2Note: "from",
+        step2Btn: "Open NPCI Portal ↗",
+        step3Title: "3. RBI Ombudsman",
+        step3From: "from",
+        step3Ready: "unlocked now",
+        step3Btn: "Open RBI CMS Portal ↗",
+        drawerTitle: "My Saved Cases",
+        drawerSub: "Track bank replies & RBI escalation dates",
+        noCases: "No saved cases yet. Create a complaint and click 'Save Case & Track'.",
+        statusPending: "No Reply",
+        statusReversed: "Reversed",
+        statusRejected: "Rejected",
+        toastCopied: "Complaint copied to clipboard!",
+        toastSaved: "Case saved to My Cases!",
+        toastIcs: "Calendar reminder (.ics) downloaded!",
+        pasteSmsTitle: "Paste your bank SMS (EN / हिं / मरा)",
+        pasteSmsPlaceholder: "e.g. Rs.2000 debited from A/c XX1234 on 01-12-2026 at ATM. RRN 633519004521. एटीएममधून पैसे आले नाहीत.",
+        btnExtractSms: "Extract with Adaption AI",
+        extractingSms: "Running Adaption Labs AI Extractor...",
+        ocrScanning: "Loading a demo sample...",
+        ocrSub: "Screenshot reading is not built yet"
+      },
+      hi: {
+        loginTitle: "Paisa Wapas में लॉगिन करें",
+        loginSub: "RBI असफल लेन-देन हर्जाना और शिकायत पोर्टल",
+        lblUsername: "यूज़रनेम (Username)",
+        lblPassword: "पासवर्ड (Password)",
+        btnLogin: "लॉगिन करें",
+        loginError: "गलत यूज़रनेम या पासवर्ड। कृपया Admin और Admin@123 दर्ज करें।",
+        demoCredsHint: "डेमो लॉगिन: Admin / Admin@123",
+        btnFillDemo: "ऑटो-भरें",
+        logoutText: "लॉगआउट",
+        back: "पीछे",
+        demoClock: "डेमो तारीख:",
+        homeHeadline: "पैसे कट गए लेकिन पेमेंट फेल हो गया?",
+        homeSub: "RBI नियम (₹100/दिन हर्जाना) जांचें और 60 सेकंड में बैंक शिकायत तैयार करें।",
+        uploadBtn: "स्क्रीनशॉट अपलोड करें",
+        uploadSub: "GPay, PhonePe, Paytm या बैंक रसीद",
+        smsBtn: "बैंक SMS पेस्ट करें",
+        smsSub: "Adaption AI राशि, तारीख और UTR पढ़ेगा",
+        manualBtn: "खुद जानकारी भरें",
+        manualSub: "5 आसान विवरण दर्ज करें",
+        tryExample: "उदाहरण आज़माएँ:",
+        sampleAtm: "ATM",
+        sampleUpiShop: "UPI दुकान",
+        sampleUpiTransfer: "UPI ट्रांसफर",
+        rbiBadge: "RBI परिपत्र DPSS.CO.PD No.629 (20 सितंबर 2019) पर आधारित",
+        confirmHeader: "हमने यह पढ़ा है। कृपया जांचें।",
+        confirmSub: "सुनिश्चित करें कि रेफरेंस नंबर और तारीख सही हैं।",
+        lblAmount: "राशि (Amount)",
+        lblDate: "लेन-देन की तारीख",
+        lblRef: "रेफरेंस (UTR / RRN)",
+        lblBank: "बैंक का नाम",
+        lblType: "पेमेंट का प्रकार",
+        typeAtm: "ATM निकासी",
+        typeUpiShop: "UPI दुकान / व्यापारी (QR)",
+        typeUpiP2p: "UPI ट्रांसफर (व्यक्तिगत)",
+        btnEdit: "बदलें (Edit)",
+        btnDoneEdit: "सहेजें",
+        btnLooksRight: "सब सही है",
+        qHeader: "2 आसान सवाल",
+        qSub: "इससे RBI की सटीक समय-सीमा तय होती है।",
+        q1ShopTitle: "क्या यह पेमेंट किसी दुकान को था या किसी व्यक्ति को?",
+        q1ShopOpt1: "दुकान / व्यापारी / वेबसाइट",
+        q1ShopOpt2: "दोस्त या परिवार (व्यक्तिगत)",
+        q1AtmTitle: "क्या ATM से कोई कैश निकला था?",
+        q1AtmOpt1: "बिल्कुल कैश नहीं निकला",
+        q1AtmOpt2: "आधा-अधूरा कैश निकला",
+        q2Title: "क्या पैसा अभी तक खाते में वापस आया है?",
+        q2Opt1: "नहीं, अभी तक वापस नहीं आया",
+        q2Opt2: "हाँ, देरी से आया (सिर्फ हर्जाना चाहिए)",
+        btnSeeVerdict: "RBI फैसला देखें",
+        verdictLateTitle: "आपका बैंक लेट है।",
+        verdictWaitTitle: "इंतज़ार करें:",
+        verdictWaitSub: "RBI नियमों के अनुसार बैंक के पास अभी समय है। रिमाइंडर सेट करें।",
+        lblDueDate: "वापसी की अंतिम तारीख थी",
+        lblDaysLate: "कितने दिन लेट",
+        lblCompSoFar: "अब तक का हर्जाना",
+        plusPrincipal: "+ आपके",
+        rateNote: "RBI नियम के अनुसार प्रति दिन ₹100 हर्जाना अनिवार्य",
+        btnMakeComplaint: "मेरी शिकायत बनाएँ",
+        btnDownloadIcs: "कैलेंडर रिमाइंडर (.ics) डाउनलोड करें",
+        ruleFooter: "नियम: RBI परिपत्र, 20 सितंबर 2019",
+        complaintHeader: "आपके बैंक को शिकायत",
+        btnCopy: "कॉपी करें",
+        btnEmail: "ईमेल खोलें",
+        btnPdf: "PDF डाउनलोड",
+        btnAiPolish: "Adaption AI से सुधारें",
+        aiDraftingToast: "Adaption AI से शिकायत बन रही है...",
+        aiDraftDoneToast: "Adaption AI से शिकायत तैयार!",
+        lblComplaintNo: "बैंक शिकायत नंबर:",
+        lblSentOn: "भेजने की तारीख:",
+        btnSaveCase: "केस सेव और ट्रैक करें",
+        timelineTitle: "शिकायत आगे बढ़ाने की समय-सीमा",
+        step1Title: "1. बैंक (Bank)",
+        step1Sent: "भेजा गया",
+        step1Action: "अभी भेजें",
+        step2Title: "2. NPCI (केवल UPI)",
+        step2Note: "तारीख से:",
+        step2Btn: "NPCI पोर्टल खोलें ↗",
+        step3Title: "3. RBI लोकपाल (Ombudsman)",
+        step3From: "तारीख से:",
+        step3Ready: "अभी उपलब्ध",
+        step3Btn: "RBI CMS पोर्टल खोलें ↗",
+        drawerTitle: "मेरे सेव किए गए केस",
+        drawerSub: "बैंक जवाब और RBI तारीख ट्रैक करें",
+        noCases: "अभी कोई केस सेव नहीं है।",
+        statusPending: "जवाब नहीं आया",
+        statusReversed: "पैसे वापस मिले",
+        statusRejected: "खारिज किया गया",
+        toastCopied: "शिकायत कॉपी हो गई!",
+        toastSaved: "केस सेव हो गया!",
+        toastIcs: "कैलेंडर रिमाइंडर (.ics) डाउनलोड हो गया!",
+        pasteSmsTitle: "बैंक का SMS यहाँ पेस्ट करें",
+        pasteSmsPlaceholder: "उदा. Rs.2000 debited from A/c XX1234 on 01-12-2026 at ATM. RRN 633519004521.",
+        btnExtractSms: "Adaption AI से जानकारी निकालें",
+        extractingSms: "Adaption Labs AI से जानकारी निकाली जा रही है...",
+        ocrScanning: "डेमो उदाहरण लोड हो रहा है...",
+        ocrSub: "स्क्रीनशॉट पढ़ने की सुविधा अभी नहीं बनी है"
+      },
+      mr: {
+        loginTitle: "Paisa Wapas मध्ये लॉगिन करा",
+        loginSub: "RBI अयशस्वी व्यवहार भरपाई आणि तक्रार पोर्टल",
+        lblUsername: "युझरनेम (Username)",
+        lblPassword: "पासवर्ड (Password)",
+        btnLogin: "लॉगिन करा",
+        loginError: "चुकीचे युझरनेम किंवा पासवर्ड. कृपया Admin आणि Admin@123 वापरा.",
+        demoCredsHint: "डेमो लॉगिन: Admin / Admin@123",
+        btnFillDemo: "ऑटो-भरा",
+        logoutText: "बाहेर पडा",
+        back: "मागे",
+        demoClock: "डेमो तारीख:",
+        homeHeadline: "पैसे कट झाले पण पेमेंट अयशस्वी झाले?",
+        homeSub: "RBI नियम (₹100/दिवस भरपाई) तपासा आणि 60 सेकंदांत बँक तक्रार तयार करा.",
+        uploadBtn: "स्क्रीनशॉट अपलोड करा",
+        uploadSub: "GPay, PhonePe, Paytm किंवा बँक पावती",
+        smsBtn: "बँक SMS पेस्ट करा",
+        smsSub: "Adaption AI रक्कम, तारीख आणि UTR वाचेल",
+        manualBtn: "स्वतः माहिती भरा",
+        manualSub: "5 सोपे तपशील भरा",
+        tryExample: "उदाहरण वापरून पहा:",
+        sampleAtm: "ATM",
+        sampleUpiShop: "UPI दुकान",
+        sampleUpiTransfer: "UPI ट्रान्सफर",
+        rbiBadge: "RBI परिपत्रक DPSS.CO.PD No.629 (20 सप्टेंबर 2019) वर आधारित",
+        confirmHeader: "आम्ही हे वाचले आहे. कृपया तपासा.",
+        confirmSub: "रेफरन्स नंबर आणि तारीख बरोबर असल्याची खात्री करा.",
+        lblAmount: "रक्कम (Amount)",
+        lblDate: "व्यवहाराची तारीख",
+        lblRef: "रेफरन्स (UTR / RRN)",
+        lblBank: "बँकेचे नाव",
+        lblType: "पेमेंटचा प्रकार",
+        typeAtm: "ATM पैसे काढणे",
+        typeUpiShop: "UPI दुकान / व्यापारी (QR)",
+        typeUpiP2p: "UPI ट्रान्सफर (वैयक्तिक)",
+        btnEdit: "बदला (Edit)",
+        btnDoneEdit: "जतन करा",
+        btnLooksRight: "सर्व बरोबर आहे",
+        qHeader: "2 सोपे प्रश्न",
+        qSub: "यावरून RBI ची नेमकी मुदत ठरते.",
+        q1ShopTitle: "हे पेमेंट दुकानाला केले होते की व्यक्तीला?",
+        q1ShopOpt1: "दुकान / व्यापारी / वेबसाइट",
+        q1ShopOpt2: "मित्र किंवा कुटुंब (वैयक्तिक)",
+        q1AtmTitle: "ATM मधून काही रोख रक्कम आली का?",
+        q1AtmOpt1: "अजिबात पैसे आले नाहीत",
+        q1AtmOpt2: "अर्धवट पैसे आले",
+        q2Title: "पैसे अजून खात्यात परत आले आहेत का?",
+        q2Opt1: "नाही, अजून परत आले नाहीत",
+        q2Opt2: "होय, उशिरा आले (फक्त भरपाई हवी)",
+        btnSeeVerdict: "RBI निकाल पहा",
+        verdictLateTitle: "तुमची बँक उशीर करत आहे.",
+        verdictWaitTitle: "प्रतीक्षा करा:",
+        verdictWaitSub: "RBI नियमांनुसार बँकेकडे अजून वेळ आहे. रिमाइंडर सेट करा.",
+        lblDueDate: "परताव्याची अंतिम तारीख होती",
+        lblDaysLate: "किती दिवस उशीर",
+        lblCompSoFar: "आतापर्यंतची भरपाई",
+        plusPrincipal: "+ तुमचे",
+        rateNote: "RBI नियमानुसार प्रति दिवस ₹100 दंड अनिवार्य",
+        btnMakeComplaint: "माझी तक्रार तयार करा",
+        btnDownloadIcs: "कॅलेंडर रिमाइंडर (.ics) डाउनलोड करा",
+        ruleFooter: "नियम: RBI परिपत्रक, 20 सप्टेंबर 2019",
+        complaintHeader: "तुमच्या बँकेला तक्रार",
+        btnCopy: "कॉपी करा",
+        btnEmail: "ईमेल उघडा",
+        btnPdf: "PDF डाउनलोड",
+        btnAiPolish: "Adaption AI ने सुधारणा करा",
+        aiDraftingToast: "Adaption AI द्वारे तक्रार तयार होत आहे...",
+        aiDraftDoneToast: "Adaption AI ने तक्रार तयार केली!",
+        lblComplaintNo: "बँक तक्रार क्रमांक:",
+        lblSentOn: "पाठवल्याची तारीख:",
+        btnSaveCase: "केस सेव्ह आणि ट्रॅक करा",
+        timelineTitle: "तक्रार पुढे नेण्याची मुदत",
+        step1Title: "1. बँक (Bank)",
+        step1Sent: "पाठवले",
+        step1Action: "आता पाठवा",
+        step2Title: "2. NPCI (फक्त UPI)",
+        step2Note: "तारीख पासून:",
+        step2Btn: "NPCI पोर्टल उघडा ↗",
+        step3Title: "3. RBI लोकपाल (Ombudsman)",
+        step3From: "तारीख पासून:",
+        step3Ready: "आता उपलब्ध",
+        step3Btn: "RBI CMS पोर्टल उघडा ↗",
+        drawerTitle: "माझ्या सेव्ह केलेल्या केसेस",
+        drawerSub: "बँक उत्तर आणि RBI तारीख ट्रॅक करा",
+        noCases: "अजून कोणतीही केस सेव्ह केलेली नाही.",
+        statusPending: "उत्तर नाही",
+        statusReversed: "पैसे परत मिळाले",
+        statusRejected: "नाकारले",
+        toastCopied: "तक्रार कॉपी केली!",
+        toastSaved: "केस सेव्ह झाली!",
+        toastIcs: "कॅलेंडर रिमाइंडर (.ics) डाउनलोड झाले!",
+        pasteSmsTitle: "बँकेचा SMS येथे पेस्ट करा",
+        pasteSmsPlaceholder: "उदा. Rs.2000 debited from A/c XX1234 on 01-12-2026 at ATM. RRN 633519004521.",
+        btnExtractSms: "Adaption AI ने माहिती काढा",
+        extractingSms: "Adaption Labs AI द्वारे माहिती वाचली जात आहे...",
+        ocrScanning: "डेमो उदाहरण लोड होत आहे...",
+        ocrSub: "स्क्रीनशॉट वाचण्याची सुविधा अजून तयार नाही"
+      }
+    };
+
+    // =========================================================================
+    // 2. SAMPLE CASES & APPLICATION STATE
+    // =========================================================================
+    const SAMPLE_CASES = {
+      atm: {
+        amount: 2000,
+        dateISO: "2026-12-01",
+        reference: "xxxxxxxx4521",
+        bank: "Example Bank",
+        type: "atm",
+        recipientType: "atm_none",
+        returnedStatus: "no",
+        rawSms: "Alert: INR 2,000.00 debited from A/c XX8910 on 01-12-2026 at ATM ID S1ANB021. RRN xxxxxxxx4521. Cash not dispensed? Contact Bank."
+      },
+      upi_shop: {
+        amount: 850,
+        dateISO: "2026-12-01",
+        reference: "633588129044",
+        bank: "State Bank of India",
+        type: "upi_shop",
+        recipientType: "shop",
+        returnedStatus: "no",
+        rawSms: "Dear UPI user A/C X4412 debited by Rs 850.00 on date 01Dec26 trf to UDUPI CAFE Refno 633588129044. If not done by u fwd this SMS."
+      },
+      upi_transfer: {
+        amount: 5000,
+        dateISO: "2026-12-01",
+        reference: "633591047712",
+        bank: "HDFC Bank",
+        type: "upi_p2p",
+        recipientType: "person",
+        returnedStatus: "no",
+        rawSms: "Rs.5000.00 has been debited from account **3019 to VPA rahul.k@okicici on 01-12-26. Your UPI transaction reference number is 633591047712."
+      }
+    };
+
+    const state = {
+      isAuthenticated: false,
+      loginError: "",
+      showPassword: false,
+      lang: "en",
+      screen: "login",
+      demoOffsetDays: 0,
+      isEditingConfirm: false,
+      tx: {
+        amount: 2000,
+        dateISO: "2026-12-01",
+        reference: "xxxxxxxx4521",
+        bank: "Example Bank",
+        type: "atm",
+        recipientType: "atm_none",
+        returnedStatus: "no"
+      },
+      complaintMeta: {
+        text: "",
+        customEdited: false,
+        bankRefNo: "",
+        sentDateISO: new Date().toLocaleDateString("en-CA")
+      },
+      savedCases: []
+    };
+
+    try {
+      const stored = localStorage.getItem("paisa_wapas_cases_v1");
+      if (stored) {
+        state.savedCases = JSON.parse(stored);
+      }
+      if (sessionStorage.getItem("paisa_wapas_auth") === "true") {
+        state.isAuthenticated = true;
+        state.screen = "home";
+      }
+    } catch (e) {
+      console.warn("Could not read storage", e);
+    }
+
+    // =========================================================================
+    // 3. DATE & RBI CIRCULAR (20 SEP 2019) RULES ENGINE
+    // =========================================================================
+    const BASE_TODAY_ISO = new Date().toLocaleDateString("en-CA"); // real local date, YYYY-MM-DD
+
+    function parseISODate(isoStr) {
+      const [y, m, d] = (isoStr || "2026-12-01").split("-").map(Number);
+      return new Date(y, (m || 1) - 1, d || 1);
+    }
+
+    function toISODate(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function addDays(dateObj, days) {
+      const copy = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      copy.setDate(copy.getDate() + days);
+      return copy;
+    }
+
+    function diffDays(laterDate, earlierDate) {
+      const msPerDay = 1000 * 60 * 60 * 24;
+      const utc1 = Date.UTC(earlierDate.getFullYear(), earlierDate.getMonth(), earlierDate.getDate());
+      const utc2 = Date.UTC(laterDate.getFullYear(), laterDate.getMonth(), laterDate.getDate());
+      return Math.floor((utc2 - utc1) / msPerDay);
+    }
+
+    function formatDisplayDate(dateObj, includeYear = false) {
+      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      const m = months[dateObj.getMonth()];
+      return includeYear ? `${d} ${m} ${dateObj.getFullYear()}` : `${d} ${m}`;
+    }
+
+    function formatINR(num) {
+      return "₹" + Number(num || 0).toLocaleString("en-IN");
+    }
+
+    function getSimulatedToday() {
+      return addDays(parseISODate(BASE_TODAY_ISO), state.demoOffsetDays);
+    }
+
+    function calculateRbiVerdict() {
+      const txDate = parseISODate(state.tx.dateISO);
+      const simToday = getSimulatedToday();
+
+      let effectiveType = state.tx.type;
+      if (state.tx.recipientType === "person") {
+        effectiveType = "upi_p2p";
+      } else if (state.tx.recipientType === "shop") {
+        effectiveType = "upi_shop";
+      } else if (state.tx.recipientType && state.tx.recipientType.startsWith("atm")) {
+        effectiveType = "atm";
+      }
+
+      const tatDays = effectiveType === "upi_p2p" ? 1 : 5;
+      const dueDate = addDays(txDate, tatDays);
+      const npciDate = addDays(dueDate, 2);
+
+      const sentDate = state.complaintMeta.sentDateISO
+        ? parseISODate(state.complaintMeta.sentDateISO)
+        : simToday;
+      const ombudsmanDate = addDays(sentDate, 30);
+
+      const rawLateDays = diffDays(simToday, dueDate);
+      const isLate = rawLateDays > 0;
+      const daysLate = isLate ? rawLateDays : 0;
+      const compensation = daysLate * 100;
+
+      const isNpciReady = diffDays(simToday, dueDate) >= 0;
+      const isOmbudsmanReady = diffDays(simToday, ombudsmanDate) >= 0;
+
+      return {
+        txDate,
+        simToday,
+        tatDays,
+        dueDate,
+        npciDate,
+        ombudsmanDate,
+        isLate,
+        daysLate,
+        compensation,
+        isNpciReady,
+        isOmbudsmanReady,
+        effectiveType
+      };
+    }
+
+    // =========================================================================
+    // 4. DETERMINISTIC FALLBACK SMS PARSER (EN / HI / MR)
+    // =========================================================================
+    function parseBankSmsTextLocal(rawText) {
+      const text = (rawText || "").trim();
+      if (!text) {
+        return { ...SAMPLE_CASES.atm };
+      }
+
+      let amount = 2000;
+      const amtMatch = text.match(/(?:rs\.?|inr|₹)\s*([0-9,]+(?:\.[0-9]{1,2})?)/i);
+      if (amtMatch && amtMatch[1]) {
+        amount = parseFloat(amtMatch[1].replace(/,/g, "")) || 2000;
+      }
+
+      let reference = "633519004521";
+      const refMatch = text.match(/(?:utr|rrn|ref(?:erence)?(?:\s*no\.?)?|upi\s*ref|संदर्भ)[:\s#-]*([xX0-9]{8,16})/i);
+      if (refMatch && refMatch[1]) {
+        reference = refMatch[1];
+      } else {
+        const twelveDigit = text.match(/\b\d{12}\b/);
+        if (twelveDigit) reference = twelveDigit[0];
+      }
+
+      let bank = "State Bank of India";
+      const bankChecks = [
+        [/hdfc/i, "HDFC Bank"],
+        [/icici/i, "ICICI Bank"],
+        [/sbi|state bank/i, "State Bank of India"],
+        [/axis/i, "Axis Bank"],
+        [/kotak/i, "Kotak Mahindra Bank"],
+        [/pnb|punjab national/i, "Punjab National Bank"],
+        [/bob|bank of baroda/i, "Bank of Baroda"],
+        [/canara/i, "Canara Bank"],
+        [/union bank/i, "Union Bank of India"],
+        [/idfc/i, "IDFC FIRST Bank"],
+        [/yes bank/i, "Yes Bank"],
+        [/indusind/i, "IndusInd Bank"]
+      ];
+      for (const [regex, label] of bankChecks) {
+        if (regex.test(text)) {
+          bank = label;
+          break;
+        }
+      }
+
+      let type = "upi_shop";
+      let recipientType = "shop";
+      if (/atm|cash|dispensed|nfs|एटीएम|रोख/i.test(text)) {
+        type = "atm";
+        recipientType = "atm_none";
+      } else if (/@ok|@ybl|@ibl|@axl|vpa|friend|person/i.test(text) && !/merchant|shop|store|cafe|mart|paytmqr|bharatpe|दुकान/i.test(text)) {
+        type = "upi_p2p";
+        recipientType = "person";
+      }
+
+      let dateISO = "2026-12-01";
+      const dmyMatch = text.match(/\b(\d{1,2})[-/](\d{1,2})[-/](20\d{2}|\d{2})\b/);
+      if (dmyMatch) {
+        const dd = String(dmyMatch[1]).padStart(2, "0");
+        const mm = String(dmyMatch[2]).padStart(2, "0");
+        const yyyy = dmyMatch[3].length === 2 ? `20${dmyMatch[3]}` : dmyMatch[3];
+        dateISO = `${yyyy}-${mm}-${dd}`;
+      }
+
+      return {
+        amount,
+        dateISO,
+        reference,
+        bank,
+        type,
+        recipientType,
+        returnedStatus: "no"
+      };
+    }
+
+    // =========================================================================
+    // 5. MULTILINGUAL COMPLAINT LETTER GENERATOR (EN / HI / MR)
+    // =========================================================================
+    function generateComplaintLetter(lang) {
+      const v = calculateRbiVerdict();
+      const txDateStr = formatDisplayDate(v.txDate, true);
+      const dueDateStr = formatDisplayDate(v.dueDate, true);
+      const amtStr = formatINR(state.tx.amount);
+      const compStr = formatINR(v.compensation);
+      const typeLabelMap = {
+        en: { atm: "ATM Cash Withdrawal", upi_shop: "UPI Merchant Payment", upi_p2p: "UPI Fund Transfer" },
+        hi: { atm: "ATM नकद निकासी", upi_shop: "UPI व्यापारी भुगतान", upi_p2p: "UPI फंड ट्रांसफर" },
+        mr: { atm: "ATM रोख रक्कम काढणे", upi_shop: "UPI व्यापारी पेमेंट", upi_p2p: "UPI निधी हस्तांतरण" }
+      };
+      const modeName = (typeLabelMap[lang] || typeLabelMap.en)[v.effectiveType] || "Digital Transaction";
+
+      if (lang === "hi") {
+        return `सेवा में,
+शाखा प्रबंधक / नोडल अधिकारी,
+${state.tx.bank}
+
+विषय: असफल ${modeName} (${amtStr}) की राशि वापस करने और RBI परिपत्र दिनांक 20.09.2019 के तहत ₹100/दिन हर्जाने बाबत।
+
+महोदय/महोदया,
+
+दिनांक ${txDateStr} को मेरे खाते से ${amtStr} की राशि कट गई, किंतु लेन-देन असफल रहा (रेफरेंस / UTR / RRN: ${state.tx.reference})।
+
+RBI परिपत्र DPSS.CO.PD No.629/02.01.014/2019-20 (दिनांक 20 सितंबर 2019) के अनुसार, इस लेन-देन की स्वतः वापसी की अंतिम तिथि T+${v.tatDays} अर्थात् ${dueDateStr} थी।
+
+${
+  v.isLate
+    ? `निर्धारित समय-सीमा समाप्त हुए ${v.daysLate} दिन बीत चुके हैं। अतः कृपया मेरी मूल राशि ${amtStr} के साथ RBI द्वारा अनिवार्य ₹100 प्रतिदिन की दर से कुल ${compStr} का विलंब हर्जाना तुरंत मेरे खाते में जमा करें।`
+    : `कृपया इस असफल लेन-देन की राशि ${amtStr} को निर्धारित समय-सीमा (${dueDateStr}) के भीतर मेरे खाते में वापस जमा करना सुनिश्चित करें।`
+}
+
+भवदीय,
+खाताधारक
+लेन-देन संदर्भ: ${state.tx.reference}`;
+      }
+
+      if (lang === "mr") {
+        return `प्रति,
+शाखा व्यवस्थापक / नोडल अधिकारी,
+${state.tx.bank}
+
+विषय: अयशस्वी ${modeName} (${amtStr}) रक्कम परत मिळण्याबाबत आणि RBI परिपत्रक दिनांक 20.09.2019 नुसार ₹100/दिवस भरपाई मिळण्याबाबत.
+
+महोदय/महोदया,
+
+दिनांक ${txDateStr} रोजी माझ्या खात्यातून ${amtStr} रक्कम वजा झाली, परंतु व्यवहार अयशस्वी ठरला (रेफरन्स / UTR / RRN: ${state.tx.reference}).
+
+RBI परिपत्रक DPSS.CO.PD No.629/02.01.014/2019-20 (दिनांक 20 सप्टेंबर 2019) नुसार, या व्यवहाराचा परतावा मिळण्याची अंतिम मुदत T+${v.tatDays} म्हणजेच ${dueDateStr} होती.
+
+${
+  v.isLate
+    ? `सदर मुदत संपून ${v.daysLate} दिवस उलटले आहेत. तरी कृपया मूळ रक्कम ${amtStr} सह RBI नियमांनुसार प्रति दिवस ₹100 दराने होणारी ${compStr} भरपाई त्वरित माझ्या खात्यात जमा करावी.`
+    : `कृपया सदर अयशस्वी व्यवहाराची रक्कम ${amtStr} निर्धारित मुदतीत (${dueDateStr} पर्यंत) माझ्या खात्यात परत जमा करावी.`
+}
+
+आपला विश्वासू,
+खातेधारक
+व्यवहार संदर्भ: ${state.tx.reference}`;
+      }
+
+      return `To,
+The Branch Manager / Grievance Nodal Officer,
+${state.tx.bank}
+
+Subject: Failed ${modeName} of ${amtStr} (Ref/UTR/RRN: ${state.tx.reference}) – Reversal & Mandatory Compensation under RBI Circular dated 20 Sep 2019
+
+Dear Sir/Madam,
+
+On ${txDateStr}, my account was debited for ${amtStr} towards a ${modeName} (Reference / UTR / RRN: ${state.tx.reference}), which failed and was not delivered to the beneficiary/dispensed.
+
+As per RBI Circular DPSS.CO.PD No.629/02.01.014/2019-20 dated 20 September 2019 (Harmonisation of Turn Around Time and Customer Compensation for Failed Transactions), the mandatory auto-reversal deadline (T+${v.tatDays}) was ${dueDateStr}.
+
+${
+  v.isLate
+    ? `Since the reversal is now delayed by ${v.daysLate} day(s) beyond the RBI turnaround time, I request you to immediately credit my principal amount of ${amtStr} along with the mandatory compensation of ₹100 per day amounting to ${compStr}.`
+    : `Kindly ensure that the debited amount of ${amtStr} is reversed to my account on or before the statutory due date of ${dueDateStr}, failing which ₹100/day delay compensation will apply.`
+}
+
+Please provide a formal complaint acknowledgment number for tracking.
+
+Sincerely,
+Account Holder
+Transaction Reference: ${state.tx.reference}`;
+    }
+
+    // =========================================================================
+    // 6. EXPORT ACTIONS: COPY, EMAIL, PDF & .ICS CALENDAR REMINDER
+    // =========================================================================
+    function copyComplaintText() {
+      const t = I18N[state.lang];
+      const textarea = document.getElementById("complaint-textarea");
+      const text = textarea ? textarea.value : state.complaintMeta.text;
+      if (textarea) {
+        textarea.select();
+        textarea.setSelectionRange(0, 99999);
+      }
+      try {
+        document.execCommand("copy");
+      } catch (e) {
+        if (navigator.clipboard) navigator.clipboard.writeText(text);
+      }
+      showToast(t.toastCopied);
+    }
+
+    function openEmailClient() {
+      const textarea = document.getElementById("complaint-textarea");
+      const body = textarea ? textarea.value : state.complaintMeta.text;
+      const subject = `Failed Transaction Complaint - ${formatINR(state.tx.amount)} - Ref ${state.tx.reference}`;
+      window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    }
+
+    function downloadComplaintPdf() {
+      const textarea = document.getElementById("complaint-textarea");
+      const text = textarea ? textarea.value : state.complaintMeta.text;
+      const printable = document.getElementById("printable-complaint");
+      if (printable) {
+        printable.textContent = text;
+      }
+      window.print();
+    }
+
+    function downloadCalendarReminder() {
+      const t = I18N[state.lang];
+      const v = calculateRbiVerdict();
+      const targetDate = v.isLate ? v.ombudsmanDate : v.dueDate;
+      const y = targetDate.getFullYear();
+      const m = String(targetDate.getMonth() + 1).padStart(2, "0");
+      const d = String(targetDate.getDate()).padStart(2, "0");
+      const dtStr = `${y}${m}${d}`;
+
+      const summary = v.isLate
+        ? `Escalate to RBI Ombudsman - ${state.tx.bank} (${formatINR(state.tx.amount)})`
+        : `RBI Reversal Deadline Due - ${state.tx.bank} (${formatINR(state.tx.amount)})`;
+
+      const icsContent = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Paisa Wapas//RBI TAT Reminder//EN",
+        "BEGIN:VEVENT",
+        `UID:paisawapas-${state.tx.reference}-${dtStr}@paisawapas.app`,
+        `DTSTAMP:${dtStr}T090000Z`,
+        `DTSTART;VALUE=DATE:${dtStr}`,
+        `SUMMARY:${summary}`,
+        `DESCRIPTION:Ref: ${state.tx.reference} | Amount: ${formatINR(state.tx.amount)} | RBI Circular 20 Sep 2019 (Rs.100/day penalty after due date).`,
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].join("\r\n");
+
+      const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `PaisaWapas-Reminder-${state.tx.reference}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(t.toastIcs);
+    }
+
+    // =========================================================================
+    // 7. LOCALSTORAGE CASE TRACKER HELPERS
+    // =========================================================================
+    function persistCases() {
+      try {
+        localStorage.setItem("paisa_wapas_cases_v1", JSON.stringify(state.savedCases));
+      } catch (e) {
+        console.warn("Storage write failed", e);
+      }
+      updateCasesBadge();
+    }
+
+    function updateCasesBadge() {
+      const badge = document.getElementById("cases-count-badge");
+      if (badge) {
+        badge.textContent = String(state.savedCases.length);
+      }
+    }
+
+    function saveCurrentCase() {
+      const t = I18N[state.lang];
+      const refInput = document.getElementById("bank-complaint-ref");
+      const sentInput = document.getElementById("bank-sent-date");
+      const bankComplaintNo = (refInput?.value || state.complaintMeta.bankRefNo || "PENDING-REF").trim();
+      const sentDateISO = sentInput?.value || state.complaintMeta.sentDateISO;
+
+      state.complaintMeta.bankRefNo = bankComplaintNo;
+      state.complaintMeta.sentDateISO = sentDateISO;
+
+      const v = calculateRbiVerdict();
+      const newCase = {
+        id: "case_" + Date.now(),
+        amount: state.tx.amount,
+        bank: state.tx.bank,
+        reference: state.tx.reference,
+        bankComplaintNo,
+        sentDateISO,
+        ombudsmanDateISO: toISODate(v.ombudsmanDate),
+        status: "pending"
+      };
+
+      state.savedCases.unshift(newCase);
+      persistCases();
+      showToast(t.toastSaved);
+      renderScreen();
+    }
+
+    function updateCaseStatus(caseId, newStatus) {
+      const target = state.savedCases.find((c) => c.id === caseId);
+      if (target) {
+        target.status = newStatus;
+        persistCases();
+        renderCasesList();
+      }
+    }
+
+    function deleteCase(caseId) {
+      state.savedCases = state.savedCases.filter((c) => c.id !== caseId);
+      persistCases();
+      renderCasesList();
+    }
+
+    // =========================================================================
+    // 8. NAVIGATION, AUTHENTICATION, HEADER CONTROLS & MODALS
+    // =========================================================================
+    function showToast(msg) {
+      const banner = document.getElementById("toast-banner");
+      const textEl = document.getElementById("toast-text");
+      if (!banner || !textEl) return;
+      textEl.textContent = msg;
+      banner.classList.remove("opacity-0", "translate-y-3");
+      banner.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        banner.classList.remove("opacity-100", "translate-y-0");
+        banner.classList.add("opacity-0", "translate-y-3");
+      }, 2800);
+    }
+
+    function setLanguage(lang) {
+      state.lang = lang;
+      if (!state.complaintMeta.customEdited) {
+        state.complaintMeta.text = generateComplaintLetter(lang);
+      }
+      renderAll();
+    }
+
+    function setDemoOffset(days) {
+      state.demoOffsetDays = days;
+      if (!state.complaintMeta.customEdited) {
+        state.complaintMeta.text = generateComplaintLetter(state.lang);
+      }
+      renderAll();
+    }
+
+    function navigateTo(screenName) {
+      if (!state.isAuthenticated && screenName !== "login") {
+        state.screen = "login";
+      } else {
+        state.screen = screenName;
+      }
+      if (screenName === "complaint" && !state.complaintMeta.customEdited) {
+        state.complaintMeta.text = generateComplaintLetter(state.lang);
+        state.complaintMeta.sentDateISO = toISODate(getSimulatedToday());
+      }
+      renderAll();
+      const viewport = document.getElementById("main-viewport");
+      if (viewport) viewport.scrollTop = 0;
+    }
+
+    function goBack() {
+      const order = ["home", "confirm", "questions", "verdict", "complaint"];
+      const idx = order.indexOf(state.screen);
+      if (idx > 0) {
+        navigateTo(order[idx - 1]);
+      } else {
+        navigateTo("home");
+      }
+    }
+
+    function handleLoginSubmit(e) {
+      if (e) e.preventDefault();
+      const t = I18N[state.lang];
+      const u = (document.getElementById("login-username")?.value || "").trim();
+      const p = document.getElementById("login-password")?.value || "";
+      if (u === "Admin" && p === "Admin@123") {
+        state.isAuthenticated = true;
+        state.loginError = "";
+        try {
+          sessionStorage.setItem("paisa_wapas_auth", "true");
+        } catch (err) {}
+        navigateTo("home");
+      } else {
+        state.loginError = t.loginError;
+        renderScreen();
+      }
+    }
+
+    function fillDemoCredentials() {
+      const uEl = document.getElementById("login-username");
+      const pEl = document.getElementById("login-password");
+      if (uEl) uEl.value = "Admin";
+      if (pEl) pEl.value = "Admin@123";
+      state.loginError = "";
+    }
+
+    function togglePasswordVisibility() {
+      state.showPassword = !state.showPassword;
+      const pEl = document.getElementById("login-password");
+      if (pEl) {
+        pEl.type = state.showPassword ? "text" : "password";
+      }
+    }
+
+    function logoutUser() {
+      state.isAuthenticated = false;
+      state.loginError = "";
+      try {
+        sessionStorage.removeItem("paisa_wapas_auth");
+      } catch (err) {}
+      navigateTo("login");
+    }
+
+    function loadSampleCase(key) {
+      const sample = SAMPLE_CASES[key];
+      if (!sample) return;
+      state.tx = { ...sample };
+      ADAPTION_CONFIG.lastInferenceSource = "Sample case";
+      state.isEditingConfirm = false;
+      state.complaintMeta.customEdited = false;
+      state.complaintMeta.bankRefNo = "";
+      navigateTo("confirm");
+    }
+
+    function openAdaptionConfigModal() {
+      const modal = document.getElementById("input-modal");
+      const card = document.getElementById("input-modal-card");
+      card.innerHTML = `
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-extrabold text-base text-slate-900">Adaption Labs AI</h3>
+          <button onclick="closeInputModal()" class="w-8 h-8 rounded-full bg-slate-100 font-bold text-slate-600">✕</button>
+        </div>
+        <p class="text-xs text-slate-600">Model: <span class="font-mono">${ADAPTION_CONFIG.model}</span></p>
+        <p class="text-xs text-slate-600 mt-2">AI reads and drafts text. Dates and compensation come from fixed rules.</p>
+      `;
+      modal.classList.remove("hidden");
+    }
+
+    function openSmsModal() {
+      const t = I18N[state.lang];
+      const modal = document.getElementById("input-modal");
+      const card = document.getElementById("input-modal-card");
+      card.innerHTML = `
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h3 class="font-extrabold text-base text-slate-900">${t.pasteSmsTitle}</h3>
+            <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full mt-0.5">
+              ⚡ Powered by Adaption Labs (${ADAPTION_CONFIG.model})
+            </span>
+          </div>
+          <button onclick="closeInputModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold text-slate-600">✕</button>
+        </div>
+        <textarea id="sms-input-box" rows="4" placeholder="${t.pasteSmsPlaceholder}" class="w-full p-3 rounded-2xl border border-slate-300 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none text-sm text-slate-800"></textarea>
+        <div class="mt-3 flex gap-2">
+          <button id="sms-extract-btn" onclick="processSmsInput()" class="flex-1 bg-indigo-900 hover:bg-indigo-800 text-white font-bold py-3 px-4 rounded-2xl text-sm shadow-md transition">
+            ${t.btnExtractSms}
+          </button>
+        </div>
+      `;
+      modal.classList.remove("hidden");
+    }
+
+    async function processSmsInput() {
+      const t = I18N[state.lang];
+      const raw = document.getElementById("sms-input-box")?.value || "";
+      const btn = document.getElementById("sms-extract-btn");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = t.extractingSms;
+        btn.classList.add("opacity-75");
+      }
+      const parsed = await extractSmsWithAdaption(raw);
+      state.tx = { ...parsed };
+      state.isEditingConfirm = false;
+      state.complaintMeta.customEdited = false;
+      closeInputModal();
+      navigateTo("confirm");
+    }
+
+    function openManualModal() {
+      const t = I18N[state.lang];
+      const modal = document.getElementById("input-modal");
+      const card = document.getElementById("input-modal-card");
+      card.innerHTML = `
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-extrabold text-base text-slate-900">${t.manualBtn}</h3>
+          <button onclick="closeInputModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold text-slate-600">✕</button>
+        </div>
+        <div class="space-y-3 text-sm">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">${t.lblAmount} (₹)</label>
+            <input id="man-amount" type="number" value="1500" class="w-full p-2.5 rounded-xl border border-slate-300 font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">${t.lblDate}</label>
+            <input id="man-date" type="date" value="2026-12-01" class="w-full p-2.5 rounded-xl border border-slate-300 font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">${t.lblRef}</label>
+            <input id="man-ref" type="text" value="633519884102" class="w-full p-2.5 rounded-xl border border-slate-300 font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">${t.lblBank}</label>
+            <input id="man-bank" type="text" value="State Bank of India" class="w-full p-2.5 rounded-xl border border-slate-300 font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">${t.lblType}</label>
+            <select id="man-type" class="w-full p-2.5 rounded-xl border border-slate-300 font-semibold bg-white">
+              <option value="atm">${t.typeAtm}</option>
+              <option value="upi_shop">${t.typeUpiShop}</option>
+              <option value="upi_p2p">${t.typeUpiP2p}</option>
+            </select>
+          </div>
+          <button onclick="submitManualForm()" class="w-full bg-indigo-900 hover:bg-indigo-800 text-white font-bold py-3 rounded-2xl shadow-md mt-2">
+            ${t.btnLooksRight}
+          </button>
+        </div>
+      `;
+      modal.classList.remove("hidden");
+    }
+
+    function submitManualForm() {
+      const amount = parseFloat(document.getElementById("man-amount")?.value || "1500") || 1500;
+      const dateISO = document.getElementById("man-date")?.value || "2026-12-01";
+      const reference = document.getElementById("man-ref")?.value.trim() || "633519884102";
+      const bank = document.getElementById("man-bank")?.value.trim() || "State Bank of India";
+      const type = document.getElementById("man-type")?.value || "atm";
+      const recipientType = type === "atm" ? "atm_none" : type === "upi_shop" ? "shop" : "person";
+
+      state.tx = { amount, dateISO, reference, bank, type, recipientType, returnedStatus: "no" };
+      ADAPTION_CONFIG.lastInferenceSource = "Manual Entry";
+      state.isEditingConfirm = false;
+      state.complaintMeta.customEdited = false;
+      closeInputModal();
+      navigateTo("confirm");
+    }
+
+    function triggerScreenshotUpload() {
+      const picker = document.createElement("input");
+      picker.type = "file";
+      picker.accept = "image/*";
+      picker.onchange = () => {
+        simulateOcrScan();
+      };
+      picker.click();
+    }
+
+    function simulateOcrScan() {
+      const t = I18N[state.lang];
+      const modal = document.getElementById("input-modal");
+      const card = document.getElementById("input-modal-card");
+      card.innerHTML = `
+        <div class="py-8 text-center space-y-3">
+          <div class="w-12 h-12 mx-auto rounded-2xl bg-indigo-100 text-indigo-800 flex items-center justify-center animate-pulse font-extrabold text-xl">
+            AI
+          </div>
+          <div class="font-extrabold text-base text-slate-900">${t.ocrScanning}</div>
+          <div class="text-xs text-slate-500">${t.ocrSub}</div>
+        </div>
+      `;
+      modal.classList.remove("hidden");
+      setTimeout(() => {
+        state.tx = {
+          amount: 1250,
+          dateISO: "2026-12-01",
+          reference: "633577401928",
+          bank: "ICICI Bank",
+          type: "upi_shop",
+          recipientType: "shop",
+          returnedStatus: "no"
+        };
+        ADAPTION_CONFIG.lastInferenceSource = "Demo sample (screenshot not read)";
+        state.isEditingConfirm = false;
+        state.complaintMeta.customEdited = false;
+        closeInputModal();
+        navigateTo("confirm");
+      }, 900);
+    }
+
+    function closeInputModal() {
+      const modal = document.getElementById("input-modal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    function openCasesDrawer() {
+      const drawer = document.getElementById("cases-drawer");
+      if (drawer) drawer.classList.remove("hidden");
+      renderCasesList();
+    }
+
+    function closeCasesDrawer() {
+      const drawer = document.getElementById("cases-drawer");
+      if (drawer) drawer.classList.add("hidden");
+    }
+
+    function renderCasesList() {
+      const t = I18N[state.lang];
+      const titleEl = document.getElementById("drawer-title");
+      const subEl = document.getElementById("drawer-subtitle");
+      const container = document.getElementById("cases-list-container");
+      if (titleEl) titleEl.textContent = t.drawerTitle;
+      if (subEl) subEl.textContent = t.drawerSub;
+      if (!container) return;
+
+      if (!state.savedCases.length) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-6 text-center border border-slate-200 text-sm text-slate-500">
+            ${t.noCases}
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = state.savedCases
+        .map((c) => {
+          const badgeClass =
+            c.status === "reversed"
+              ? "bg-emerald-100 text-emerald-800"
+              : c.status === "rejected"
+              ? "bg-rose-100 text-rose-800"
+              : "bg-amber-100 text-amber-800";
+          const statusLabel =
+            c.status === "reversed"
+              ? t.statusReversed
+              : c.status === "rejected"
+              ? t.statusRejected
+              : t.statusPending;
+
+          return `
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="font-extrabold text-base text-slate-900">${formatINR(c.amount)} · ${c.bank}</div>
+                  <div class="text-xs text-slate-500 font-mono">Ref: ${c.reference}</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${badgeClass}">${statusLabel}</span>
+              </div>
+              <div class="text-xs text-slate-600 flex flex-wrap gap-x-4 gap-y-1 bg-slate-50 p-2 rounded-xl">
+                <span>Complaint #: <b>${c.bankComplaintNo}</b></span>
+                <span>RBI From: <b>${formatDisplayDate(parseISODate(c.ombudsmanDateISO))}</b></span>
+              </div>
+              <div class="flex items-center justify-between pt-1 gap-1.5">
+                <div class="flex gap-1">
+                  <button onclick="updateCaseStatus('${c.id}', 'reversed')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200">${t.statusReversed}</button>
+                  <button onclick="updateCaseStatus('${c.id}', 'rejected')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200">${t.statusRejected}</button>
+                  <button onclick="updateCaseStatus('${c.id}', 'pending')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200">${t.statusPending}</button>
+                </div>
+                <button onclick="deleteCase('${c.id}')" class="text-xs text-slate-400 hover:text-rose-600 px-1.5 py-1" title="Delete">🗑</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    // =========================================================================
+    // 9. SCREEN RENDERERS
+    // =========================================================================
+    function renderHeaderControls() {
+      const t = I18N[state.lang];
+      ["en", "hi", "mr"].forEach((code) => {
+        const btn = document.getElementById(`lang-${code}`);
+        if (!btn) return;
+        if (state.lang === code) {
+          btn.className = "px-2 py-1 rounded-lg bg-emerald-400 text-indigo-950 font-extrabold transition";
+        } else {
+          btn.className = "px-2 py-1 rounded-lg text-indigo-200 hover:text-white transition";
+        }
+      });
+
+      const demoLabel = document.getElementById("demo-date-label");
+      if (demoLabel) {
+        demoLabel.textContent = `${t.demoClock} ${formatDisplayDate(getSimulatedToday())}`;
+      }
+
+      [0, 11, 36].forEach((offset) => {
+        const btn = document.getElementById(`demo-btn-${offset}`);
+        if (!btn) return;
+        if (state.demoOffsetDays === offset) {
+          btn.className = "px-1.5 py-0.5 rounded-md bg-amber-400 text-indigo-950 font-extrabold transition";
+        } else {
+          btn.className = "px-1.5 py-0.5 rounded-md text-indigo-200 hover:text-white font-semibold transition";
+        }
+      });
+
+      const logoutBtn = document.getElementById("logout-btn");
+      if (logoutBtn) {
+        logoutBtn.textContent = t.logoutText;
+        logoutBtn.classList.toggle("hidden", !state.isAuthenticated);
+      }
+
+      const casesBtn = document.getElementById("header-cases-btn");
+      if (casesBtn) {
+        casesBtn.classList.toggle("hidden", !state.isAuthenticated);
+      }
+
+      const demoBar = document.getElementById("header-demo-bar");
+      if (demoBar) {
+        demoBar.classList.toggle("hidden", !state.isAuthenticated);
+      }
+
+      updateCasesBadge();
+    }
+
+    function renderProgressBar() {
+      const t = I18N[state.lang];
+      const bar = document.getElementById("progress-bar-container");
+      const backText = document.getElementById("btn-back-text");
+      const indicator = document.getElementById("step-indicator-text");
+      const fill = document.getElementById("step-progress-fill");
+
+      if (!bar) return;
+      const stepMap = {
+        confirm: { step: 1, pct: "25%" },
+        questions: { step: 2, pct: "50%" },
+        verdict: { step: 3, pct: "75%" },
+        complaint: { step: 4, pct: "100%" }
+      };
+
+      const info = stepMap[state.screen];
+      if (!info || !state.isAuthenticated) {
+        bar.classList.add("hidden");
+        return;
+      }
+
+      bar.classList.remove("hidden");
+      if (backText) backText.textContent = t.back;
+      if (indicator) indicator.textContent = `Step ${info.step} of 4`;
+      if (fill) fill.style.width = info.pct;
+    }
+
+    function renderScreen() {
+      const t = I18N[state.lang];
+      const viewport = document.getElementById("main-viewport");
+      if (!viewport) return;
+
+      // 0. LOGIN SCREEN
+      if (!state.isAuthenticated || state.screen === "login") {
+        viewport.innerHTML = `
+          <div class="screen-enter flex flex-col justify-center min-h-full py-2">
+            <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-200/90 space-y-5">
+              <div class="text-center space-y-2">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-indigo-950 text-emerald-400 flex items-center justify-center font-extrabold text-2xl shadow-md">
+                  ₹
+                </div>
+                <h1 class="text-xl font-extrabold text-slate-900">${t.loginTitle}</h1>
+                <p class="text-xs text-slate-500">${t.loginSub}</p>
+              </div>
+
+              ${
+                state.loginError
+                  ? `<div class="bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold p-3 rounded-2xl">${state.loginError}</div>`
+                  : ""
+              }
+
+              <form onsubmit="handleLoginSubmit(event)" class="space-y-3.5">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">${t.lblUsername}</label>
+                  <input id="login-username" type="text" required autocomplete="username" placeholder="Admin" class="w-full px-3.5 py-3 rounded-2xl border border-slate-300 focus:border-indigo-700 focus:ring-2 focus:ring-indigo-100 outline-none text-sm font-semibold text-slate-900" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">${t.lblPassword}</label>
+                  <div class="relative">
+                    <input id="login-password" type="${state.showPassword ? "text" : "password"}" required autocomplete="current-password" placeholder="••••••••" class="w-full px-3.5 py-3 pr-11 rounded-2xl border border-slate-300 focus:border-indigo-700 focus:ring-2 focus:ring-indigo-100 outline-none text-sm font-semibold text-slate-900" />
+                    <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs font-bold px-1.5 py-1">
+                      👁
+                    </button>
+                  </div>
+                </div>
+                <button type="submit" class="w-full bg-indigo-950 hover:bg-indigo-900 active:scale-[0.99] text-white font-extrabold py-3.5 rounded-2xl text-sm shadow-lg transition">
+                  ${t.btnLogin}
+                </button>
+              </form>
+
+              <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+                <span class="text-slate-500 font-medium">${t.demoCredsHint}</span>
+                <button type="button" onclick="fillDemoCredentials()" class="px-2.5 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold shrink-0">
+                  ${t.btnFillDemo}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // 1. HOME SCREEN
+      if (state.screen === "home") {
+        viewport.innerHTML = `
+          <div class="screen-enter space-y-5">
+            <div class="space-y-1.5 pt-1">
+              <h1 class="text-2xl font-extrabold text-slate-900 leading-tight tracking-tight">
+                ${t.homeHeadline}
+              </h1>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                ${t.homeSub}
+              </p>
+            </div>
+
+            <div class="space-y-3">
+              <button onclick="triggerScreenshotUpload()" class="w-full bg-indigo-950 hover:bg-indigo-900 active:scale-[0.99] text-white p-4 rounded-3xl shadow-lg flex items-center gap-3.5 text-left transition">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-500 text-indigo-950 flex items-center justify-center shrink-0 font-extrabold text-xl">
+                  📷
+                </div>
+                <div>
+                  <div class="font-extrabold text-base">${t.uploadBtn}</div>
+                  <div class="text-xs text-indigo-200">${t.uploadSub}</div>
+                </div>
+              </button>
+
+              <button onclick="openSmsModal()" class="w-full bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-900 p-4 rounded-3xl border-2 border-slate-200 hover:border-indigo-700 shadow-xs flex items-center gap-3.5 text-left transition">
+                <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-900 flex items-center justify-center shrink-0 font-extrabold text-xl">
+                  💬
+                </div>
+                <div>
+                  <div class="font-extrabold text-base">${t.smsBtn}</div>
+                  <div class="text-xs text-slate-500">${t.smsSub}</div>
+                </div>
+              </button>
+
+              <button onclick="openManualModal()" class="w-full bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-900 p-4 rounded-3xl border-2 border-slate-200 hover:border-indigo-700 shadow-xs flex items-center gap-3.5 text-left transition">
+                <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-900 flex items-center justify-center shrink-0 font-extrabold text-xl">
+                  ✍️
+                </div>
+                <div>
+                  <div class="font-extrabold text-base">${t.manualBtn}</div>
+                  <div class="text-xs text-slate-500">${t.manualSub}</div>
+                </div>
+              </button>
+            </div>
+
+            <!-- Sample Cases Bar for Judges -->
+            <div class="bg-white rounded-3xl p-4 border border-slate-200/90 space-y-2.5">
+              <div class="text-xs font-bold text-slate-600">${t.tryExample}</div>
+              <div class="grid grid-cols-3 gap-2">
+                <button onclick="loadSampleCase('atm')" class="py-2.5 px-2 rounded-2xl bg-slate-100 hover:bg-indigo-50 hover:text-indigo-900 hover:border-indigo-300 border border-slate-200 text-xs font-extrabold text-slate-800 transition">
+                  🏧 ${t.sampleAtm}
+                </button>
+                <button onclick="loadSampleCase('upi_shop')" class="py-2.5 px-2 rounded-2xl bg-slate-100 hover:bg-indigo-50 hover:text-indigo-900 hover:border-indigo-300 border border-slate-200 text-xs font-extrabold text-slate-800 transition">
+                  🏪 ${t.sampleUpiShop}
+                </button>
+                <button onclick="loadSampleCase('upi_transfer')" class="py-2.5 px-2 rounded-2xl bg-slate-100 hover:bg-indigo-50 hover:text-indigo-900 hover:border-indigo-300 border border-slate-200 text-xs font-extrabold text-slate-800 transition">
+                  💸 ${t.sampleUpiTransfer}
+                </button>
+              </div>
+            </div>
+
+            <div class="text-center text-[11px] font-semibold text-slate-500 bg-slate-100 py-2 px-3 rounded-2xl">
+              ⚖️ ${t.rbiBadge}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // 2. CONFIRM DETAILS SCREEN
+      if (state.screen === "confirm") {
+        const typeNames = { atm: t.typeAtm, upi_shop: t.typeUpiShop, upi_p2p: t.typeUpiP2p };
+        viewport.innerHTML = `
+          <div class="screen-enter space-y-4">
+            <div>
+              <div class="inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 text-emerald-800 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold mb-1.5">
+                ⚡ ${ADAPTION_CONFIG.lastInferenceSource}
+              </div>
+              <h2 class="text-xl font-extrabold text-slate-900">${t.confirmHeader}</h2>
+              <p class="text-xs text-slate-500 mt-0.5">${t.confirmSub}</p>
+            </div>
+
+            <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs space-y-3">
+              ${
+                state.isEditingConfirm
+                  ? `
+                <div class="space-y-3 text-sm">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">${t.lblAmount} (₹)</label>
+                    <input id="edit-amount" type="number" value="${state.tx.amount}" class="w-full p-2.5 rounded-xl border border-slate-300 font-bold" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">${t.lblDate}</label>
+                    <input id="edit-date" type="date" value="${state.tx.dateISO}" class="w-full p-2.5 rounded-xl border border-slate-300 font-bold" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">${t.lblRef}</label>
+                    <input id="edit-ref" type="text" value="${state.tx.reference}" class="w-full p-2.5 rounded-xl border border-slate-300 font-mono font-bold" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">${t.lblBank}</label>
+                    <input id="edit-bank" type="text" value="${state.tx.bank}" class="w-full p-2.5 rounded-xl border border-slate-300 font-bold" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">${t.lblType}</label>
+                    <select id="edit-type" class="w-full p-2.5 rounded-xl border border-slate-300 font-bold bg-white">
+                      <option value="atm" ${state.tx.type === "atm" ? "selected" : ""}>${t.typeAtm}</option>
+                      <option value="upi_shop" ${state.tx.type === "upi_shop" ? "selected" : ""}>${t.typeUpiShop}</option>
+                      <option value="upi_p2p" ${state.tx.type === "upi_p2p" ? "selected" : ""}>${t.typeUpiP2p}</option>
+                    </select>
+                  </div>
+                </div>
+              `
+                  : `
+                <div class="divide-y divide-slate-100 text-sm">
+                  <div class="py-2.5 flex justify-between items-center">
+                    <span class="text-slate-500 font-medium">${t.lblAmount}</span>
+                    <span class="font-extrabold text-lg text-slate-900">${formatINR(state.tx.amount)}</span>
+                  </div>
+                  <div class="py-2.5 flex justify-between items-center">
+                    <span class="text-slate-500 font-medium">${t.lblDate}</span>
+                    <span class="font-bold text-slate-900">${formatDisplayDate(parseISODate(state.tx.dateISO), true)}</span>
+                  </div>
+                  <div class="py-2.5 flex justify-between items-center">
+                    <span class="text-slate-500 font-medium">${t.lblRef}</span>
+                    <span class="font-mono font-bold text-slate-900">${state.tx.reference}</span>
+                  </div>
+                  <div class="py-2.5 flex justify-between items-center">
+                    <span class="text-slate-500 font-medium">${t.lblBank}</span>
+                    <span class="font-bold text-slate-900">${state.tx.bank}</span>
+                  </div>
+                  <div class="py-2.5 flex justify-between items-center">
+                    <span class="text-slate-500 font-medium">${t.lblType}</span>
+                    <span class="font-bold text-indigo-800 bg-indigo-50 px-2.5 py-1 rounded-xl text-xs">${typeNames[state.tx.type] || state.tx.type}</span>
+                  </div>
+                </div>
+              `
+              }
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              <button onclick="toggleEditConfirm()" class="py-3.5 px-4 rounded-2xl border-2 border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-extrabold text-sm transition">
+                ${state.isEditingConfirm ? t.btnDoneEdit : t.btnEdit}
+              </button>
+              <button onclick="confirmAndProceed()" class="py-3.5 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-indigo-950 font-extrabold text-sm shadow-md transition">
+                ${t.btnLooksRight} →
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // 3. PLAIN QUESTIONS SCREEN
+      if (state.screen === "questions") {
+        const isAtm = state.tx.type === "atm";
+        const q1Title = isAtm ? t.q1AtmTitle : t.q1ShopTitle;
+        const opt1Val = isAtm ? "atm_none" : "shop";
+        const opt2Val = isAtm ? "atm_partial" : "person";
+        const opt1Label = isAtm ? t.q1AtmOpt1 : t.q1ShopOpt1;
+        const opt2Label = isAtm ? t.q1AtmOpt2 : t.q1ShopOpt2;
+
+        viewport.innerHTML = `
+          <div class="screen-enter space-y-5">
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-900">${t.qHeader}</h2>
+              <p class="text-xs text-slate-500 mt-0.5">${t.qSub}</p>
+            </div>
+
+            <div class="bg-white rounded-3xl p-4 border border-slate-200 space-y-2.5">
+              <div class="text-sm font-extrabold text-slate-900">${q1Title}</div>
+              <button onclick="selectQ1('${opt1Val}')" class="w-full p-3.5 rounded-2xl border-2 text-left text-xs font-bold transition ${
+          state.tx.recipientType === opt1Val
+            ? "border-indigo-700 bg-indigo-50 text-indigo-950"
+            : "border-slate-200 hover:border-slate-300 text-slate-700"
+        }">
+                ${state.tx.recipientType === opt1Val ? "●" : "○"} ${opt1Label}
+              </button>
+              <button onclick="selectQ1('${opt2Val}')" class="w-full p-3.5 rounded-2xl border-2 text-left text-xs font-bold transition ${
+          state.tx.recipientType === opt2Val
+            ? "border-indigo-700 bg-indigo-50 text-indigo-950"
+            : "border-slate-200 hover:border-slate-300 text-slate-700"
+        }">
+                ${state.tx.recipientType === opt2Val ? "●" : "○"} ${opt2Label}
+              </button>
+            </div>
+
+            <div class="bg-white rounded-3xl p-4 border border-slate-200 space-y-2.5">
+              <div class="text-sm font-extrabold text-slate-900">${t.q2Title}</div>
+              <button onclick="selectQ2('no')" class="w-full p-3.5 rounded-2xl border-2 text-left text-xs font-bold transition ${
+          state.tx.returnedStatus === "no"
+            ? "border-indigo-700 bg-indigo-50 text-indigo-950"
+            : "border-slate-200 hover:border-slate-300 text-slate-700"
+        }">
+                ${state.tx.returnedStatus === "no" ? "●" : "○"} ${t.q2Opt1}
+              </button>
+              <button onclick="selectQ2('late_reversed')" class="w-full p-3.5 rounded-2xl border-2 text-left text-xs font-bold transition ${
+          state.tx.returnedStatus === "late_reversed"
+            ? "border-indigo-700 bg-indigo-50 text-indigo-950"
+            : "border-slate-200 hover:border-slate-300 text-slate-700"
+        }">
+                ${state.tx.returnedStatus === "late_reversed" ? "●" : "○"} ${t.q2Opt2}
+              </button>
+            </div>
+
+            <button onclick="navigateTo('verdict')" class="w-full bg-indigo-950 hover:bg-indigo-900 text-white font-extrabold py-4 rounded-2xl text-sm shadow-lg transition">
+              ${t.btnSeeVerdict} →
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      // 4. VERDICT SCREEN
+      if (state.screen === "verdict") {
+        const v = calculateRbiVerdict();
+        const dueDisplay = formatDisplayDate(v.dueDate);
+
+        if (!v.isLate) {
+          viewport.innerHTML = `
+            <div class="screen-enter space-y-5">
+              <div class="bg-amber-50 border-2 border-amber-300 rounded-3xl p-5 space-y-3">
+                <div class="inline-flex items-center gap-1.5 bg-amber-200/80 text-amber-950 px-3 py-1 rounded-full text-xs font-extrabold">
+                  ⏳ T+${v.tatDays} RBI Window Active
+                </div>
+                <h2 class="text-2xl font-extrabold text-slate-900">
+                  ${t.verdictWaitTitle} ${dueDisplay}
+                </h2>
+                <p class="text-xs text-slate-700 leading-relaxed">
+                  ${t.verdictWaitSub}
+                </p>
+              </div>
+
+              <button onclick="downloadCalendarReminder()" class="w-full bg-indigo-950 hover:bg-indigo-900 text-white font-extrabold py-4 px-4 rounded-2xl text-sm shadow-lg flex items-center justify-center gap-2 transition">
+                <span>📅</span>
+                <span>${t.btnDownloadIcs}</span>
+              </button>
+
+              <button onclick="navigateTo('complaint')" class="w-full bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-bold py-3 rounded-2xl text-xs transition">
+                ${t.btnMakeComplaint}
+              </button>
+
+              <div class="text-center text-xs font-semibold text-slate-500">
+                ${t.ruleFooter}
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        viewport.innerHTML = `
+          <div class="screen-enter space-y-5">
+            <div class="bg-white border-2 border-emerald-400 rounded-3xl p-5 shadow-md space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="bg-rose-100 text-rose-800 px-3 py-1 rounded-full text-xs font-extrabold">
+                  ⚠️ TAT Breached
+                </span>
+                <span class="text-xs font-bold text-slate-500">T+${v.tatDays}</span>
+              </div>
+
+              <h2 class="text-2xl font-extrabold text-slate-900">
+                ${t.verdictLateTitle}
+              </h2>
+
+              <div class="divide-y divide-slate-100 text-sm bg-slate-50 rounded-2xl px-3.5 py-1">
+                <div class="py-2.5 flex justify-between items-center">
+                  <span class="text-slate-600 font-medium">${t.lblDueDate}</span>
+                  <span class="font-extrabold text-slate-900">${dueDisplay}</span>
+                </div>
+                <div class="py-2.5 flex justify-between items-center">
+                  <span class="text-slate-600 font-medium">${t.lblDaysLate}</span>
+                  <span class="font-extrabold text-rose-600 text-base">${v.daysLate}</span>
+                </div>
+                <div class="py-3 flex justify-between items-center">
+                  <span class="text-slate-600 font-medium">${t.lblCompSoFar}</span>
+                  <div class="text-right">
+                    <div class="font-extrabold text-emerald-600 text-xl">${formatINR(v.compensation)}</div>
+                    ${
+                      state.tx.returnedStatus === "no"
+                        ? `<div class="text-[11px] font-bold text-slate-500">(${t.plusPrincipal} ${formatINR(state.tx.amount)})</div>`
+                        : ""
+                    }
+                  </div>
+                </div>
+              </div>
+
+              <div class="text-[11px] text-emerald-800 bg-emerald-50 font-semibold px-3 py-2 rounded-xl text-center">
+                ${t.rateNote}
+              </div>
+            </div>
+
+            <button onclick="navigateTo('complaint')" class="w-full bg-emerald-500 hover:bg-emerald-600 active:scale-[0.99] text-indigo-950 font-extrabold py-4 rounded-2xl text-base shadow-lg transition">
+              ${t.btnMakeComplaint}
+            </button>
+
+            <div class="text-center text-xs font-semibold text-slate-500">
+              ${t.ruleFooter}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // 5. COMPLAINT & ESCALATION TRACKER SCREEN
+      if (state.screen === "complaint") {
+        const v = calculateRbiVerdict();
+        const isUpi = v.effectiveType !== "atm";
+        const ombudsmanDateDisplay = formatDisplayDate(v.ombudsmanDate);
+        const npciDateDisplay = formatDisplayDate(v.npciDate);
+
+        viewport.innerHTML = `
+          <div class="screen-enter space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-lg font-extrabold text-slate-900">${t.complaintHeader}</h2>
+              <div class="bg-slate-200 p-0.5 rounded-xl flex items-center text-[11px] font-bold">
+                <button onclick="setLanguage('en')" class="px-2 py-1 rounded-lg ${state.lang === "en" ? "bg-white text-indigo-950 shadow-xs" : "text-slate-600"}">EN</button>
+                <button onclick="setLanguage('hi')" class="px-2 py-1 rounded-lg ${state.lang === "hi" ? "bg-white text-indigo-950 shadow-xs" : "text-slate-600"}">हिं</button>
+                <button onclick="setLanguage('mr')" class="px-2 py-1 rounded-lg ${state.lang === "mr" ? "bg-white text-indigo-950 shadow-xs" : "text-slate-600"}">मरा</button>
+              </div>
+            </div>
+
+            <button onclick="polishComplaintWithAdaption('${state.lang}')" class="w-full py-2 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-900 font-extrabold text-xs flex items-center justify-center gap-1.5 transition">
+              <span>⚡</span>
+              <span>${t.btnAiPolish} (${ADAPTION_CONFIG.model})</span>
+            </button>
+
+            <textarea id="complaint-textarea" oninput="handleComplaintEdit(this.value)" rows="9" class="w-full p-3.5 rounded-2xl bg-white border border-slate-300 focus:border-indigo-700 outline-none text-xs leading-relaxed text-slate-800 font-medium shadow-xs">${state.complaintMeta.text}</textarea>
+
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="copyComplaintText()" class="py-2.5 px-2 rounded-xl bg-indigo-950 hover:bg-indigo-900 text-white font-bold text-xs shadow-xs transition">
+                📋 ${t.btnCopy}
+              </button>
+              <button onclick="openEmailClient()" class="py-2.5 px-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-bold text-xs transition">
+                ✉️ ${t.btnEmail}
+              </button>
+              <button onclick="downloadComplaintPdf()" class="py-2.5 px-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-bold text-xs transition">
+                📄 ${t.btnPdf}
+              </button>
+            </div>
+
+            <!-- Save Bank Complaint Reference & Date -->
+            <div class="bg-white rounded-2xl p-3.5 border border-slate-200 space-y-2.5">
+              <div class="grid grid-cols-2 gap-2.5 text-xs">
+                <div>
+                  <label class="block font-bold text-slate-600 mb-1">${t.lblComplaintNo}</label>
+                  <input id="bank-complaint-ref" type="text" value="${state.complaintMeta.bankRefNo}" placeholder="e.g. SR982104" class="w-full p-2 rounded-xl border border-slate-300 font-mono font-bold text-slate-900" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-600 mb-1">${t.lblSentOn}</label>
+                  <input id="bank-sent-date" type="date" onchange="updateSentDate(this.value)" value="${state.complaintMeta.sentDateISO}" class="w-full p-2 rounded-xl border border-slate-300 font-bold text-slate-900" />
+                </div>
+              </div>
+              <button onclick="saveCurrentCase()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-indigo-950 font-extrabold text-xs shadow-xs transition">
+                💾 ${t.btnSaveCase}
+              </button>
+            </div>
+
+            <!-- 3-Stage Escalation Timeline -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-3">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400">${t.timelineTitle}</div>
+
+              <div class="flex items-center justify-between text-xs">
+                <div class="flex items-center gap-2 font-bold text-slate-900">
+                  <span class="text-emerald-600 text-sm">●</span>
+                  <span>${t.step1Title}</span>
+                </div>
+                <span class="font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">
+                  ${state.complaintMeta.bankRefNo ? t.step1Sent : t.step1Action}
+                </span>
+              </div>
+
+              <div class="flex items-center justify-between text-xs ${isUpi ? "" : "opacity-45"}">
+                <div class="flex items-center gap-2 font-bold text-slate-900">
+                  <span class="${isUpi && v.isNpciReady ? "text-amber-500" : "text-slate-400"} text-sm">${isUpi && v.isNpciReady ? "●" : "○"}</span>
+                  <span>${t.step2Title}</span>
+                </div>
+                ${
+                  isUpi
+                    ? `<a href="https://upihelp.npci.org.in" target="_blank" rel="noopener" class="font-bold text-indigo-700 hover:underline">
+                        ${t.step2Note} ${npciDateDisplay} · ${t.step2Btn}
+                      </a>`
+                    : `<span class="text-slate-400 font-medium">N/A (ATM)</span>`
+                }
+              </div>
+
+              <div class="flex items-center justify-between text-xs">
+                <div class="flex items-center gap-2 font-bold text-slate-900">
+                  <span class="${v.isOmbudsmanReady ? "text-rose-600" : "text-slate-400"} text-sm">${v.isOmbudsmanReady ? "●" : "○"}</span>
+                  <span>${t.step3Title}</span>
+                </div>
+                ${
+                  v.isOmbudsmanReady
+                    ? `<a href="https://cms.rbi.org.in" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-extrabold hover:bg-rose-700">
+                        ${t.step3Btn}
+                      </a>`
+                    : `<span class="text-slate-500 font-semibold">${t.step3From} ${ombudsmanDateDisplay}</span>`
+                }
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 10. INTERACTION HANDLERS & BOOTSTRAP
+    // =========================================================================
+    function toggleEditConfirm() {
+      if (state.isEditingConfirm) {
+        state.tx.amount = parseFloat(document.getElementById("edit-amount")?.value || state.tx.amount) || state.tx.amount;
+        state.tx.dateISO = document.getElementById("edit-date")?.value || state.tx.dateISO;
+        state.tx.reference = document.getElementById("edit-ref")?.value.trim() || state.tx.reference;
+        state.tx.bank = document.getElementById("edit-bank")?.value.trim() || state.tx.bank;
+        state.tx.type = document.getElementById("edit-type")?.value || state.tx.type;
+        state.tx.recipientType =
+          state.tx.type === "atm" ? "atm_none" : state.tx.type === "upi_shop" ? "shop" : "person";
+        state.isEditingConfirm = false;
+      } else {
+        state.isEditingConfirm = true;
+      }
+      renderScreen();
+    }
+
+    function confirmAndProceed() {
+      if (state.isEditingConfirm) {
+        toggleEditConfirm();
+      }
+      state.complaintMeta.customEdited = false;
+      navigateTo("questions");
+    }
+
+    function selectQ1(val) {
+      state.tx.recipientType = val;
+      if (val === "shop") state.tx.type = "upi_shop";
+      if (val === "person") state.tx.type = "upi_p2p";
+      if (val.startsWith("atm")) state.tx.type = "atm";
+      state.complaintMeta.customEdited = false;
+      renderScreen();
+    }
+
+    function selectQ2(val) {
+      state.tx.returnedStatus = val;
+      state.complaintMeta.customEdited = false;
+      renderScreen();
+    }
+
+    function handleComplaintEdit(val) {
+      state.complaintMeta.text = val;
+      state.complaintMeta.customEdited = true;
+    }
+
+    function updateSentDate(newIso) {
+      if (!newIso) return;
+      state.complaintMeta.sentDateISO = newIso;
+      renderScreen();
+    }
+
+    function renderAll() {
+      renderHeaderControls();
+      renderProgressBar();
+      renderScreen();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      renderAll();
+    });
+  </script>
+</body>
+</html>
